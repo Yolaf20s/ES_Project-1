@@ -1,23 +1,23 @@
-#include "global.h"
+#include <global.h>
+#include <Arduino.h>
 
-#include "led_blinky.h"
-#include "neo_blinky.h"
-#include "temp_humi_monitor.h"
-#include "mainserver.h"
-#include "tinyml.h"
+#include <led.h>
+#include <neo.h>
+#include <monitor_button.h>
+#include <Adafruit_NeoPixel.h>
 
+TaskHandle_t neoHandle = NULL;
 
+bool boot_button_state;
 
-void setup() {
+void setup()
+{
   Serial.begin(115200);
-
-  xTaskCreate( led_blinky, "Task LED Blink" ,2048  ,NULL  ,2 , NULL);
-  xTaskCreate( neo_blinky, "Task NEO Blink" ,2048  ,NULL  ,2 , NULL);
-  xTaskCreate( temp_humi_monitor, "Task TEMP HUMI Monitor" ,2048  ,NULL  ,2 , NULL);
-  xTaskCreate( main_server_task, "Task Main Server" ,2048  ,NULL  ,2 , NULL);
-  xTaskCreate( tiny_ml_task, "Tiny ML Task" ,2048  ,NULL  ,2 , NULL);
-}
-
-void loop() {
+  Serial.print("\nHello world!");
   
+  xTaskCreate(monitor_button, "Monitor boot button", 2048, NULL, 2, NULL);
+  xTaskCreatePinnedToCore(blink_led, "Task blink LED", 2048, NULL, 1, NULL, PRO_CPU_NUM);
+  xTaskCreatePinnedToCore(blink_neo, "Task blink NEO", 2048, NULL, 1, &neoHandle, APP_CPU_NUM);
 }
+
+void loop(){}
